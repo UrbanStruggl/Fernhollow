@@ -1,0 +1,27 @@
+/* ============ 5l. MOMENTS: little scenes with the people you know, played out in the world ============ */
+let scn=null;const actor=id=>id=='me'?null:scn.A.find(a=>a.id==id);
+const scNow=()=>S.day*1440+S.min,scReady=k=>{const d=SC[k];return!S.sc[k]&&(d.free||hearts(d.who)>=(d.h||4))&&(!d.when||d.when())};
+let scT=0;function sceneWatch(dt){if((scT+=dt)<.6)return;scT=0;if(scn||S.map=='mine'||panelOpen()||trip||mini||deco||fish||hut||drill||S.sit||play||hopped||fade>0||busy>0||title||S.scAt&&scNow()-S.scAt<150)return;const k=Object.keys(SC).find(k=>SC[k].at==S.map&&(S.map!='isle'||S.sea.at==5)&&S.min>=SC[k].t[0]&&S.min<SC[k].t[1]&&(!S.rain||season()==3)&&scReady(k));if(k)playScene(k)}
+function playScene(k,again){const d=SC[k];if(scn||!d)return;close();save();scn={k,d,again,i:-1,A:[],P:[],wait:0,tt:0,old:{map:S.map,px:S.px,py:S.py,dir:S.dir,min:S.min,rain:S.rain,isle:S.sea.at}};riding=false;roll=null;path=after=null;keys.clear();ms.on=false;walk=0;if(d.at=='isle'&&S.sea.at!=5)stockIsle(5);S.map=d.at;S.min=d.min;S.rain=false;for(const id in d.start){const[x,y,dir]=d.start[id];if(id=='me'){S.px=x;S.py=y;S.dir=dir}else scn.A.push({id,x,y,dir,a:0,m:d.at})}const all=[[S.px,S.py],...scn.A.map(a=>[a.x,a.y])];scn.cx=scn.gx=d.cam?.[0]??all.reduce((a,b)=>a+b[0],0)/all.length;scn.cy=scn.gy=d.cam?.[1]??all.reduce((a,b)=>a+b[1],0)/all.length;crowd=[];wild=[];mate=null;fade=.7;scn.L=d.L();scn.pts=[...all,...scn.L.filter(q=>q[0]=='>'||q[0]=='>>').map(q=>[q[2],q[3]])];scBox();scn.wait=.8;hud()}
+function scBox(){let e=$('sc');if(!e){e=document.createElement('div');e.id='sc';e.className='box';e.hidden=true;e.setAttribute('role','dialog');e.setAttribute('aria-live','polite');document.body.append(e);e.addEventListener('pointerdown',v=>{v.stopPropagation();const b=v.target.closest('button');v.preventDefault();if(!b)return scPress();if(b.dataset.s=='skip')endScene(true);else scPick(+b.dataset.s)})}return e}
+function scNext(){const s=scn;if(!s)return;s.say=null;s.pick=null;for(;;){const q=s.L[++s.i];if(!q)return endScene();const[c,...r]=q;
+ if(c=='>'||c=='>>'){const a=r[0]=='me'?(s.me={x:S.px,y:S.py}):actor(r[0]);a.tx=r[1];a.ty=r[2];a.v=r[3]||2.6;if(c=='>'){s.on=a;return scShow()}continue}
+ if(c=='@'){r[0]=='me'?S.dir=r[1]:actor(r[0]).dir=r[1];continue}
+ if(c=='!'){const a=r[0]=='me'?(s.em??={}):actor(r[0]);a.em=r[1];a.et=1.5;if(['heart','note'].includes(r[1]))sfx('heart');else sfx('pop');s.wait=.8;return scShow()}
+ if(c=='~'){s.wait=r[0];return scShow()}
+ if(c=='*'){s.gx=r[0];s.gy=r[1];continue}
+ if(c=='#'){r[0](s);continue}
+ if(c=='?'){s.pick=r[0];s.sel=0;return scShow()}
+ s.say={id:c,t:r[0],n:0};if(c)mumble(c,Math.min(12,4+r[0].length/14|0));return scShow()}}
+function scShow(){const e=scBox(),s=scn;if(!s)return e.hidden=true;e.hidden=!(s.say||s.pick);if(s.say){const n=s.say.id;e.innerHTML=`${n?`<img src="${portrait(n)}" alt="">`:''}<div>${n?`<b>${NPCS[n].name}</b>`:''}<p>${s.say.t}</p></div><button data-s="skip" class="sk">Skip</button><i>▼</i>`;s.p=e.querySelector('p');s.full=s.say.t}else if(s.pick)e.innerHTML=`<div class="pk">${s.pick.map((q,i)=>`<button data-s="${i}" class="${i==s.sel?'on':''}">${q[0]}</button>`).join('')}</div>`}
+function scPick(i){const s=scn;if(!s?.pick)return;const q=s.pick[i];sfx('tick');s.L.splice(s.i+1,0,...q[1]);if(q[2]&&!s.again)S.fr[s.d.who].p+=q[2];scNext()}
+function scPress(){const s=scn;if(!s||s.wait>0||s.on)return;if(s.pick)return scPick(s.sel);if(s.say){if(s.say.n<s.full.length){s.say.n=1e4;s.p.textContent=s.full}else{sfx('tick');scNext()}}}
+function scKey(e){const c=e.code;if(['Tab','F5','F12'].includes(c))return;e.preventDefault();if(e.repeat)return;if(c=='Escape')return endScene(true);if(scn.pick&&/Arrow|KeyW|KeyS|KeyA|KeyD/.test(c)){const n=scn.pick.length;scn.sel=(scn.sel+(/Up|Left|KeyW|KeyA/.test(c)?n-1:1))%n;sfx('tick');return scShow()}if(c=='Space'||c=='Enter'||c=='KeyE')scPress()}
+function sceneTick(dt){const s=scn;s.tt+=dt;s.cx+=(s.gx-s.cx)*Math.min(1,dt*2.4);s.cy+=(s.gy-s.cy)*Math.min(1,dt*2.4);
+ for(const a of[...s.A,s.me])if(a){if(a.tx!=null){const x=a.tx-a.x,y=a.ty-a.y,l=Math.hypot(x,y),v=a.v*dt,me=a==s.me;const dir=Math.abs(x)>=Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');if(l<=v){a.x=a.tx;a.y=a.ty;a.tx=null;a.a=0;if(me)walk=0;if(s.on==a){s.on=null;s.wait=.12}}else{a.x+=x/l*v;a.y+=y/l*v;a.a=(a.a||0)+dt;a.dir=dir;if(me){walk+=dt;S.dir=dir}}if(me){S.px=a.x;S.py=a.y}}a.et=Math.max(0,(a.et||0)-dt)}
+ if(s.em)s.em.et=Math.max(0,s.em.et-dt);for(const p of parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt}parts=parts.filter(p=>p.t>0);
+ if(s.wait>0){s.wait-=dt;if(s.wait<=0&&!s.on)scNext();return}if(s.say&&s.say.n<s.full.length){s.say.n+=dt*(calm?900:52);s.p.textContent=s.full.slice(0,s.say.n|0)}}
+function endScene(skip){const s=scn;if(!s)return;const o=s.old,d=s.d;scn=null;scShow2();if(d.at=='isle'&&o.isle!=5)stockIsle(o.isle);S.map=o.map;S.px=o.px;S.py=o.py;S.dir=o.dir;S.min=o.min;S.rain=o.rain;S.scAt=scNow();fade=.6;busy=.4;walk=0;keys.clear();wildMap='';if(!s.again){S.sc[s.k]=1;S.st.moments=Object.keys(S.sc).filter(k=>k!='arrive').length;if(d.who)S.fr[d.who].p+=90;for(const[id,n]of d.gift||[])add(id,n,true);gainXp(20);toast(`A moment to remember: ${d.n}`)}mkCrowd();save()}
+const scNear=(x,y)=>scn.pts.some(([a,b])=>Math.abs(x+.5-a)<2.2&&y-b>-1.2&&y-b<4.4);
+const scShow2=()=>{const e=$('sc');if(e)e.hidden=true};
+const widenSc=s=>{s.sc??={};if(!s.newbie)s.sc.arrive??=1;s.st.moments??=0};

@@ -1,0 +1,15 @@
+/* the sea and its islands. The islands are drawn from numbers, so each one is always itself */
+const ISLES=[['Gull Rest',13,14,6,4],['Lantern Rock',60,12,5,4],['Palm Cradle',21,35,7,5],['The Crown',57,37,7,5],['Drift Isle',39,46,6,3.6],['Quiet Isle',9,47,5,4]];
+G.sea=mk(76,56,(x,y)=>{if((x==37||x==38)&&y<4)return'd';let t='w';for(const[,a,b,r,q]of ISLES){const d=((x-a)/r)**2+((y-b)/q)**2+hash(x,y)*.12;if(d<.42)t='g';else if(d<1)t='s'}return t});B.sea=[];
+function genIsle(i){const q=i*37+5;G.isle=mk(32,22,(x,y,e)=>{if(e)return'w';const n=Math.sin(x*.6+q)*.07+Math.cos(y*.8+q*2)*.08,d=((x-15.5)/12.5)**2+((y-11)/8.2)**2+n;if(x>14&&x<17&&y>17)return'd';return d>1?'w':d>.55?'s':i==2&&((x-21)/2.6)**2+((y-10)/1.7)**2<1?'w':'g'});
+ B.isle=[{x:18,y:19,w:2,h:1,kind:'skiff',sp:'sail'}];if(i==1)B.isle.push({x:14,y:7,w:3,h:3,kind:'beacon',sp:'beacon'});if(i==3)B.isle.push({x:14,y:7,w:3,h:2,kind:'idol',sp:'idol'});if(i==5)B.isle.push({x:15,y:10,w:2,h:1,kind:'stall',ok:1,who:'odette',c:'#c8483d',sp:'stall'},{x:10,y:8,w:2,h:2,kind:'tent',sp:'A hammock, a flag, and eleven empty jars of jam'});if(i==0)B.isle.push({x:12,y:8,w:2,h:1,kind:'bench',sp:'A driftwood bench. The gulls think it is theirs'});}
+genIsle(0);
+/* the Upper Meadow: islands above the clouds, with gusts of wind between them */
+const SKYI=[[22,21,9.5,6.2],[23,7.5,6.2,3.9],[7,10.5,5.2,4],[38.5,10.5,5.2,4],[38,25,5.4,4.4],[6.6,26,4.8,3.8]];
+G.sky=mk(46,34,(x,y)=>{for(const[a,b,r,q]of SKYI){const n=Math.sin(x*.9+a)*.1+Math.cos(y*1.1+b)*.13+Math.sin(x*.5+y*.8+a)*.09;if(((x-a)/r)**2+((y-b)/q)**2+n<1)return((x-38)/2.4)**2+((y-25.4)/1.6)**2<1&&a==38?'w':'g'}return y>24&&y<27&&x>9&&x<15?'d':'v'});
+B.sky=[{x:4,y:24,w:2,h:2,kind:'balloon',sp:'skydown'},{x:20,y:5,w:4,h:3,kind:'obs',sp:'scope'},{x:23,y:10,w:2,h:1,kind:'stall',ok:1,who:'halden',c:'#5a4fb0',sp:'stall'},{x:37,y:8,w:3,h:1,kind:'harp',sp:'harp'},{x:6,y:7,w:1,h:1,kind:'lamp',ok:1,sp:'A lamp with nothing under it for two miles'},{x:18,y:16,w:1,h:1,kind:'lamp',ok:1,sp:'Steady as a star'}];
+B.heights.push({x:8,y:4,w:3,h:2,kind:'balloon',sp:'balloon'});
+// pads: step on one, land by the other
+const GUSTS=[[22,16,23,11],[14,18,11,12],[30,18,34,12],[31,24,34,26],[7,14,7,22],[29,7,33,9]];
+/* a carriage of your own */
+{const r=ROOMS.car={w:18,h:8,door:9,out:['station',21.5,8.6],wall:'#7fa89a',floor:'#a8683f',rug:[7,5,4,2],win:[4,7,10,13],items:[['bed',1,2,2,3,'carbed',{c:'#5a4fb0'}],['chest',3,2,1,1,'A travel trunk. It has been to more places than you have'],['fire',5,2,2,1,'A very small stove, bolted down for good reason'],['books',8,2,2,1,'Timetables, mostly. One romance, hidden behind the timetables'],['sofa',11,2,2,1,'carsofa',{c:'#c23f55'}],['table',14,3,2,1,'cards'],['crate',16,6,1,1,'carmail',{c:'#e8b45a'}],['plant',1,6,1,1,'It leans a little to the left on curves'],['sofa',14,6,2,1,'carboard',{c:'#3f6f8f'}]]};G.car=Array.from({length:r.h},(_,y)=>Array.from({length:r.w},(_,x)=>y==r.h-1?(x==r.door?'m':'k'):y<2||x==0||x==r.w-1?'k':'f'));B.car=r.items.map(([kind,x,y,w,h,sp,o])=>({kind,x,y,w,h,sp,...o}))}
